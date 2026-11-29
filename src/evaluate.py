@@ -17,6 +17,7 @@ def by_group(df, y_pred, group):
     d['abs'] = (d['y'] - d['p']).abs()
     out = d.groupby('g').agg(MAE=('abs', 'mean'), mean_demand=('y', 'mean'))
     out['MAE_pct_of_mean'] = (out['MAE'] / out['mean_demand'] * 100).round(1)
+    out.index.name = group
     return out.round(2)
 
 
@@ -25,4 +26,5 @@ def bias_by_group(df, y_pred, group):
     d['err'] = d['p'] - d['y']
     out = d.groupby('g').agg(bias=('err', 'mean'), mean_demand=('y', 'mean'))
     out['bias_pct_of_mean'] = (out['bias'] / out['mean_demand'] * 100).round(1)
+    out.index.name = group
     return out.round(2)
