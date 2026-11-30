@@ -38,16 +38,16 @@ if algo == "Ridge":
 
 elif algo == "Random forest":
     a, b, c = st.columns(3)
-    depth = a.selectbox("max_depth", [8, 12, 20, None], index=3)
-    leaf = b.selectbox("min_samples_leaf", [5, 20, 50], index=0)
-    feats = c.selectbox("max_features", [0.5, 1.0], index=0)
+    depth = a.selectbox("max_depth", [8, 12, 20, None], index=2)
+    leaf = b.selectbox("min_samples_leaf", [2, 5, 20, 50], index=0)
+    feats = c.selectbox("max_features", [0.3, 0.5, 1.0], index=0)
     model = make_rf(cols, depth, leaf).set_params(model__max_features=feats)
 
 else:
     a, b, c, d = st.columns(4)
-    lr = a.selectbox("learning_rate", [0.01, 0.03, 0.1], index=0)
+    lr = a.selectbox("learning_rate", [0.005, 0.01, 0.1], index=1)
     depth = b.selectbox("max_depth", [3, 5, 7], index=1)
-    trees = c.selectbox("n_estimators", [300, 600], index=1)
+    trees = c.selectbox("n_estimators", [600, 1000], index=1)
     lam = d.selectbox("reg_lambda", [1, 10], index=0)
     model = (make_xgb(cols, lr, depth)
              .set_params(model__n_estimators=trees, model__reg_lambda=lam))
@@ -79,13 +79,15 @@ if st.button("Train model", type="primary"):
 
 with st.expander("Hyperparameters of the final models"):
     st.dataframe(pd.DataFrame([
-        {"model": "Ridge", "features": "time+lags",
+        {"model": "Ridge", "features": "time+lags", "val MAE": 6.53, "final": "",
          "hyperparameters": "alpha = 100"},
-        {"model": "Random forest", "features": "time+lags+weather",
-         "hyperparameters": "max_depth = None, min_samples_leaf = 5, max_features = 0.5"},
-        {"model": "XGBoost", "features": "time+lags+weather",
-         "hyperparameters": "learning_rate = 0.01, max_depth = 5, n_estimators = 600, reg_lambda = 1"},
+        {"model": "Random forest", "features": "time+lags+weather", "val MAE": 6.06,
+         "final": "✓ selected",
+         "hyperparameters": "max_depth = 20, min_samples_leaf = 2, max_features = 0.3"},
+        {"model": "XGBoost", "features": "time+lags+weather", "val MAE": 6.07, "final": "",
+         "hyperparameters": "learning_rate = 0.01, max_depth = 5, n_estimators = 1000, reg_lambda = 1"},
     ]), use_container_width=True, hide_index=True)
-    st.caption("Selected by lowest validation MAE in a grid search. Fixed in all "
+    st.caption("The random forest is the final model: it has the lowest validation MAE "
+               "(6.06, against 6.07 for XGBoost). Selected by lowest validation MAE in a grid search. Fixed in all "
                "models: random_state = 42; random forest n_estimators = 200; "
                "XGBoost subsample = 0.8, colsample_bytree = 0.8.")

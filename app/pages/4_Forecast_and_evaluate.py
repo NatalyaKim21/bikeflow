@@ -20,9 +20,10 @@ week earlier.
 
 FINAL = {
     "Ridge": (lambda c: make_ridge(c, 100), "time+lags"),
-    "Random forest": (lambda c: make_rf(c, None, 5).set_params(model__max_features=0.5),
+    "Random forest": (lambda c: make_rf(c, 20, 2).set_params(model__max_features=0.3),
                       "time+lags+weather"),
-    "XGBoost": (lambda c: make_xgb(c, 0.01, 5).set_params(model__n_estimators=600),
+    "XGBoost": (lambda c: make_xgb(c, 0.01, 5).set_params(model__n_estimators=1000,
+                                                          model__reg_lambda=1),
                 "time+lags+weather"),
 }
 
@@ -55,7 +56,7 @@ st.caption(f"Mean demand on the test set is {test[TARGET].mean():.1f} trips per 
 st.divider()
 
 c1, c2 = st.columns(2)
-model_name = c1.selectbox("Model", list(FINAL.keys()), index=2)
+model_name = c1.selectbox("Model", list(FINAL.keys()), index=1)
 city = c2.selectbox("City", sorted(test["city"].unique()))
 
 p = preds[model_name]
