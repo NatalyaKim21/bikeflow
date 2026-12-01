@@ -1,5 +1,7 @@
 import paths  # noqa: F401
 import streamlit as st
+
+from style import apply_style, caption
 import numpy as np
 import pandas as pd
 
@@ -9,6 +11,7 @@ from src.models import make_ridge, make_rf, make_xgb
 from src.evaluate import evaluate
 
 st.set_page_config(page_title="Model training", layout="wide")
+apply_style()
 st.title("Model training")
 
 st.markdown("""
@@ -68,7 +71,7 @@ if st.button("Train model", type="primary"):
     m3.metric("R²", round(res["R2"], 3),
               delta=round(res["R2"] - base["R2"], 3))
 
-    st.caption(f"Change shown against the naive baseline (same hour last week): "
+    caption(f"Change shown against the naive baseline (same hour last week): "
                f"MAE {base['MAE']:.2f}, RMSE {base['RMSE']:.2f}, R² {base['R2']:.2f}. "
                f"Mean demand on the validation set is {val[TARGET].mean():.1f} trips per hour.")
 
@@ -87,7 +90,7 @@ with st.expander("Hyperparameters of the final models"):
         {"model": "XGBoost", "features": "time+lags+weather", "val MAE": 6.07, "final": "",
          "hyperparameters": "learning_rate = 0.01, max_depth = 5, n_estimators = 1000, reg_lambda = 1"},
     ]), use_container_width=True, hide_index=True)
-    st.caption("The random forest is the final model: it has the lowest validation MAE "
+    caption("The random forest is the final model: it has the lowest validation MAE "
                "(6.06, against 6.07 for XGBoost). Selected by lowest validation MAE in a grid search. Fixed in all "
                "models: random_state = 42; random forest n_estimators = 200; "
                "XGBoost subsample = 0.8, colsample_bytree = 0.8.")
