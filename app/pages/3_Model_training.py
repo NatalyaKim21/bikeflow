@@ -50,10 +50,12 @@ else:
     a, b, c, d = st.columns(4)
     lr = a.selectbox("learning_rate", [0.005, 0.01, 0.1], index=1)
     depth = b.selectbox("max_depth", [3, 5, 7], index=1)
-    trees = c.selectbox("n_estimators", [600, 1000], index=1)
+    trees = c.selectbox("n_estimators", [200, 600, 1000], index=0)
     lam = d.selectbox("reg_lambda", [1, 10], index=0)
     model = (make_xgb(cols, lr, depth)
              .set_params(model__n_estimators=trees, model__reg_lambda=lam))
+    caption("The final XGBoost used 1000 trees. The default here is 200 so that "
+            "the page stays responsive on the free hosting tier.")
 
 if st.button("Train model", type="primary"):
     with st.spinner("Training..."):
